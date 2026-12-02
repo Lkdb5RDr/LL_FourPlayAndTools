@@ -2714,25 +2714,27 @@ VMVariable AAF_GetLocationData(StaticFunctionTag* base, UInt32 scanLocation, VMA
 			}
 
 			TESObjectCELL_ST* cell = TESObjectCELL_ST::FromCell(locRef->parentCell);
-			TESWorldSpace_ST* world = CALL_MEMBER_FN(cell, GetWorldSpace)();
+			if (cell) {
+				TESWorldSpace_ST* world = CALL_MEMBER_FN(cell, GetWorldSpace)();
 
-			if (world)
-			{
-				SInt16 curX = CALL_MEMBER_FN(cell, GetDataX)();
-				SInt16 curY = CALL_MEMBER_FN(cell, GetDataY)();
-
-				for (SInt16 tmpX = curX - 1; tmpX <= curX + 1; tmpX++)
+				if (world)
 				{
-					for (SInt16 tmpY = curY - 1; tmpY <= curY + 1; tmpY++)
+					SInt16 curX = CALL_MEMBER_FN(cell, GetDataX)();
+					SInt16 curY = CALL_MEMBER_FN(cell, GetDataY)();
+
+					for (SInt16 tmpX = curX - 1; tmpX <= curX + 1; tmpX++)
 					{
-						TESObjectCELL* tmpCell = GetCellAtCoords(world, tmpX, tmpY);
-						if (tmpCell)
-							GetValidLocationsInCell(tmpCell, &result, locRef, allowedForms, actorGroup, quickScan, radius);
+						for (SInt16 tmpY = curY - 1; tmpY <= curY + 1; tmpY++)
+						{
+							TESObjectCELL* tmpCell = GetCellAtCoords(world, tmpX, tmpY);
+							if (tmpCell)
+								GetValidLocationsInCell(tmpCell, &result, locRef, allowedForms, actorGroup, quickScan, radius);
+						}
 					}
 				}
+				else
+					GetValidLocationsInCell(cell, &result, locRef, allowedForms, actorGroup, quickScan, radius);
 			}
-			else
-				GetValidLocationsInCell(cell, &result, locRef, allowedForms, actorGroup, quickScan, radius);
 		}
 
 		// quickScan means return a single random reference for API calls, vs all valid locations for the GUI scan
